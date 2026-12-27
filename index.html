@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>নাইরাক ফ্যাশন বিডি — শপ ও অর্ডার</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body { background: #f3f4f6; color: #111827; padding: 14px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+
+    header {
+      background: #fff; padding: 16px 18px; border-radius: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 16px;
+    }
+    header h1 { font-size: 20px; }
+    header p { font-size: 13px; color: #6b7280; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-warning { background: #f59e0b; color: #111827; }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    .btn-sm { padding: 8px 10px; font-size: 13px; flex: 1; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06); display: flex; flex-direction: column;
+    }
+
+    .media-box {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0f172a;
+    }
+    .media-box img, .media-box video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    .media-switch {
+      display: flex; gap: 6px; padding: 8px 12px 0;
+    }
+    .tab-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .title-row h3 { font-size: 17px; }
+    .price { color: #16a34a; font-weight: 800; font-size: 16px; white-space: nowrap; }
+    .desc { font-size: 13px; color: #4b5563; }
+
+    .colors { display: flex; flex-wrap: wrap; gap: 6px; }
+    .color-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px;
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .color-btn.active { border-color: #2563eb; background: #eff6ff; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); }
+
+    .card-actions { display: flex; gap: 8px; margin-top: auto; }
+
+    /* চেকআউট ও এডিটর প্যানেল */
+    .panel {
+      display: none; background: #fff; border-radius: 14px; padding: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08); max-width: 560px; margin: 0 auto;
+    }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 19px; margin-bottom: 12px; }
+
+    .cart-item {
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-box button { width: 28px; height: 28px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin-top: 10px; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    .hint { font-size: 12px; margin-top: 4px; }
+    .hint.err { color: #dc2626; }
+    .hint.ok { color: #16a34a; }
+    .badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; }
+    .bkash-box { display: none; background: #fdf2f8; border: 1px solid #f472b6; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 13px; }
+    .total-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .row { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; }
+    .grand { font-size: 17px; font-weight: 800; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+    .receipt { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 14px; line-height: 1.65; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>নাইরাক ফ্যাশন বিডি</h1>
+        <p>ছবি ও ভিডিও দেখুন, কালার বেছে নিন, কার্টে যোগ করুন বা চেকআউট করুন</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-light" onclick="openView('shop')">শপ</button>
+        <button class="btn btn-warning" onclick="openCheckout()">কার্ট ও চেকআউট (<span id="cartCount">0</span>)</button>
+        <button class="btn btn-dark" onclick="openEditor()">ছবি/ভিডিও বদলান</button>
+      </div>
+    </header>
+
+    <!-- সরাসরি শপ পেজ -->
+    <main id="viewShop" class="grid"></main>
+
+    <!-- চেকআউট পেজ -->
+    <section id="viewCheckout" class="panel">
+      <h2>চেকআউট ও অর্ডার</h2>
+      <div id="cartList"></div>
+
+      <label for="zoneSelect">ডেলিভারি জোন</label>
+      <select id="zoneSelect" onchange="renderTotals()">
+        <option value="60" data-label="ঢাকার ভেতরে">ঢাকার ভেতরে — ৬০ টাকা</option>
+        <option value="120" data-label="ঢাকার বাইরে">ঢাকার বাইরে — ১২০ টাকা</option>
+      </select>
+
+      <div class="total-box" id="totalsBox"></div>
+
+      <label for="nameInput">আপনার নাম</label>
+      <input id="nameInput" type="text" placeholder="পূর্ণ নাম লিখুন" />
+
+      <label for="phoneInput">ফোন নম্বর</label>
+      <input id="phoneInput" type="tel" placeholder="017XXXXXXXX (ইংরেজি ১১ ডিজিট)" oninput="checkPhone()" />
+      <div id="phoneHint" class="hint"></div>
+
+      <label for="addrInput">সম্পূর্ণ ঠিকানা</label>
+      <textarea id="addrInput" rows="3" placeholder="যেমন: মিরপুর ১০, ঢাকা অথবা মধুখালী, ফরিদপুর" oninput="detectZone()"></textarea>
+      <div id="zoneBadge" class="badge">ঠিকানা লিখলে জোন অটো চিনবে</div>
+
+      <label for="paySelect">পেমেন্ট মেথড</label>
+      <select id="paySelect" onchange="toggleBkash()">
+        <option value="ক্যাশ অন ডেলিভারি">ক্যাশ অন ডেলিভারি</option>
+        <option value="বিকাশ পেমেন্ট">বিকাশ পেমেন্ট</option>
+      </select>
+
+      <div id="bkashBox" class="bkash-box">
+        <strong>বিকাশ নম্বর:</strong> 01XXXXXXXXX<br />
+        <input id="trxInput" type="text" placeholder="TrxID লিখুন (যেমন: 9AB12CD34E)" style="margin-top:6px;" />
+      </div>
+
+      <button class="btn btn-success" style="width:100%; margin-top:14px;" onclick="submitOrder()">অর্ডার নাও</button>
+      <button class="btn btn-light" style="width:100%; margin-top:8px;" onclick="openView('shop')">শপে ফিরুন</button>
+    </section>
+
+    <!-- নিজের পছন্দমতো ছবি/ভিডিও/কালার এডিটর -->
+    <section id="viewEditor" class="panel">
+      <h2>পছন্দমতো ছবি, ভিডিও ও কালার বসান</h2>
+      <p style="font-size:13px; color:#4b5563; margin-bottom:10px;">
+        এখানে নিজের ছবি ও ভিডিওর লিংক/পাথ (যেমন <code>images/hoodie.jpg</code>, <code>videos/hoodie.mp4</code>) আর কালার বদলে <strong>সেভ করুন</strong> চাপুন।
+      </p>
+      <textarea id="jsonEditor" rows="16" style="font-family:monospace; font-size:12px;"></textarea>
+      <button class="btn btn-success" style="width:100%; margin-top:10px;" onclick="saveEditor()">সেভ করুন</button>
+      <button class="btn btn-light" style="width:100%; margin-top:8px;" onclick="resetDefaultCatalog()">ডিফল্টে ফেরান</button>
+      <button class="btn btn-dark" style="width:100%; margin-top:8px;" onclick="openView('shop')">শপে ফিরুন</button>
+    </section>
+
+    <!-- অর্ডার সফল -->
+    <section id="viewSuccess" class="panel" style="text-align:center;">
+      <div style="font-size:44px;">✅</div>
+      <h2 style="color:#16a34a; margin-top:6px;">অর্ডারটি সফল হয়েছে!</h2>
+      <div id="receiptBox" class="receipt" style="text-align:left;"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="openView('shop')">আরও কেনাকাটা করুন</button>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "nairak_catalog_v1";
+
+    // এখানে নিজের জামাকাপড়ের ছবি, ভিডিও ও কালার বসাও
+    const DEFAULT_ITEMS = [
+      {
+        id: "baggy-pant",
+        name: "ব্যাগি প্যান্ট",
+        price: 950,
+        desc: "আরামদায়ক ও স্টাইলিশ ফিট",
+        video: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        colors: [
+          { name: "কালো", hex: "#111827", img: "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=70" },
+          { name: "অলিভ", hex: "#4b5320", img: "https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=800&q=70" }
+        ]
+      },
+      {
+        id: "winter-hoodie",
+        name: "হুডি (শীতকালীন)",
+        price: 1200,
+        desc: "মোটা কটন ফ্যাব্রিক",
+        video: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        colors: [
+          { name: "নেভি", hex: "#1e3a8a", img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=70" },
+          { name: "মেরুন", hex: "#7f1d1d", img: "https://images.unsplash.com/photo-1578768079292-01e30a67719c?auto=format&fit=crop&w=800&q=70" }
+        ]
+      },
+      {
+        id: "t-shirt",
+        name: "টি-শার্ট",
+        price: 450,
+        desc: "সফট ১০০% কটন",
+        video: "",
+        colors: [
+          { name: "সাদা", hex: "#f9fafb", img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=70" },
+          { name: "কালো", hex: "#111827", img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=70" }
+        ]
+      }
+    ];
+
+    const DHAKA_KEYS = [
+      "ঢাকা", "dhaka", "মিরপুর", "mirpur", "উত্তরা", "uttara", "গুলশান", "gulshan",
+      "বনানী", "banani", "ধানমন্ডি", "dhanmondi", "মোহাম্মদপুর", "mohammadpur",
+      "যাত্রাবাড়ী", "jatrabari", "বাড্ডা", "badda", "রামপুরা", "rampura", "সাভার", "savar"
+    ];
+
+    let catalog = loadCatalog();
+    const cardState = {}; // { [id]: { colorIdx: 0, mode: "photo" | "video" } }
+    let cart = [];
+    let manualZone = false;
+
+    function loadCatalog() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : structuredClone(DEFAULT_ITEMS);
+      } catch {
+        return structuredClone(DEFAULT_ITEMS);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
+    }
+
+    function openView(name) {
+      document.getElementById("viewShop").style.display = name === "shop" ? "grid" : "none";
+      document.getElementById("viewCheckout").classList.toggle("active", name === "checkout");
+      document.getElementById("viewEditor").classList.toggle("active", name === "editor");
+      document.getElementById("viewSuccess").classList.toggle("active", name === "success");
+    }
+
+    function renderShop() {
+      const shop = document.getElementById("viewShop");
+      shop.innerHTML = "";
+
+      catalog.forEach(item => {
+        if (!cardState[item.id]) cardState[item.id] = { colorIdx: 0, mode: "photo" };
+        const st = cardState[item.id];
+        const col = item.colors[st.colorIdx] || item.colors[0];
+
+        const mediaHtml = (st.mode === "video" && item.video)
+          ? `<video src="${item.video}" controls playsinline></video>`
+          : `<img src="${col.img}" alt="${item.name} - ${col.name}" />`;
+
+        const colorBtns = item.colors.map((c, idx) => `
+          <button type="button" class="color-btn ${idx === st.colorIdx ? "active" : ""}" onclick="setColor('${item.id}', ${idx})">
+            <span class="dot" style="background:${c.hex}"></span>${c.name}
+          </button>
+        `).join("");
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="media-box">${mediaHtml}</div>
+          <div class="media-switch">
+            <button type="button" class="tab-btn ${st.mode === "photo" ? "active" : ""}" onclick="setMode('${item.id}', 'photo')">ছবি</button>
+            ${item.video ? `<button type="button" class="tab-btn ${st.mode === "video" ? "active" : ""}" onclick="setMode('${item.id}', 'video')">ভিডিও</button>` : ""}
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <h3>${item.name}</h3>
+              <span class="price">${item.price} টাকা</span>
+            </div>
+            <p class="desc">${item.desc || ""}</p>
+            <div class="colors">${colorBtns}</div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-warning btn-sm" onclick="addItemToCart('${item.id}', false)">অ্যাড টু কার্ট</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="addItemToCart('${item.id}', true)">চেকআউট</button>
+            </div>
+          </div>
+        `;
+        shop.appendChild(card);
+      });
+      updateCartBadge();
+    }
+
+    function setColor(id, idx) {
+      cardState[id].colorIdx = idx;
+      cardState[id].mode = "photo";
+      renderShop();
+    }
+
+    function setMode(id, mode) {
+      cardState[id].mode = mode;
+      renderShop();
+    }
+
+    function addItemToCart(id, goCheckoutAfter) {
+      const item = catalog.find(p => p.id === id);
+      const st = cardState[id] || { colorIdx: 0 };
+      const col = item.colors[st.colorIdx] || item.colors[0];
+
+      const existing = cart.find(c => c.id === item.id && c.color === col.name);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: item.id, name: item.name, price: item.price, color: col.name, qty: 1 });
+
+      updateCartBadge();
+      if (goCheckoutAfter) openCheckout();
+      else showToast(`কার্টে যোগ হলো: ${item.name} (${col.name})`);
+    }
+
+    function updateCartBadge() {
+      const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
+      document.getElementById("cartCount").textContent = totalQty;
+    }
+
+    function openCheckout() {
+      renderCart();
+      renderTotals();
+      openView("checkout");
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartList");
+      if (!cart.length) {
+        box.innerHTML = `<p style="color:#6b7280; margin-bottom:10px;">কার্ট খালি আছে। শপ থেকে পণ্য যোগ করুন।</p>`;
+        return;
+      }
+      box.innerHTML = cart.map((c, i) => `
+        <div class="cart-item">
+          <div>
+            <strong>${c.name}</strong> <span style="font-size:12px; color:#2563eb;">(${c.color})</span><br />
+            <span style="font-size:13px; color:#4b5563;">${c.price} × ${c.qty} = ${c.price * c.qty} টাকা</span>
+          </div>
+          <div class="qty-box">
+            <button onclick="changeCartQty(${i}, -1)">-</button>
+            <span>${c.qty}</span>
+            <button onclick="changeCartQty(${i}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      renderCart();
+      renderTotals();
+    }
+
+    function renderTotals() {
+      const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const sel = document.getElementById("zoneSelect");
+      const delivery = cart.length ? Number(sel.value) : 0;
+      const total = subtotal + delivery;
+
+      document.getElementById("totalsBox").innerHTML = `
+        <div class="row"><span>পণ্যের মূল্য:</span><strong>${subtotal} টাকা</strong></div>
+        <div class="row"><span>ডেলিভারি চার্জ:</span><strong>${delivery} টাকা</strong></div>
+        <div class="row grand"><span>সর্বমোট:</span><span>${total} টাকা</span></div>
+      `;
+    }
+
+    function normalizePhone(raw) {
+      const bn = "০১২৩৪৫৬৭৮৯";
+      let s = raw.trim().replace(/\s+/g, "");
+      if (s.startsWith("+88")) s = s.slice(3);
+      else if (s.startsWith("88")) s = s.slice(2);
+      return s.replace(/[০-৯]/g, d => String(bn.indexOf(d)));
+    }
+
+    function isValidPhone(raw) {
+      return /^01[3-9]\d{8}$/.test(normalizePhone(raw));
+    }
+
+    function checkPhone() {
+      const raw = document.getElementById("phoneInput").value;
+      const hint = document.getElementById("phoneHint");
+      if (!raw.trim()) { hint.textContent = ""; hint.className = "hint"; return; }
+      if (isValidPhone(raw)) {
+        hint.textContent = "সঠিক মোবাইল নম্বর ✓";
+        hint.className = "hint ok";
+      } else {
+        hint.textContent = "ভুল নম্বর! 013–019 দিয়ে শুরু ১১ ডিজিটের নম্বর দিন।";
+        hint.className = "hint err";
+      }
+    }
+
+    function detectZone() {
+      const addr = document.getElementById("addrInput").value.toLowerCase();
+      const badge = document.getElementById("zoneBadge");
+      const sel = document.getElementById("zoneSelect");
+      if (!addr.trim()) { badge.textContent = "ঠিকানা লিখলে জোন অটো চিনবে"; return; }
+      const inside = DHAKA_KEYS.some(k => addr.includes(k.toLowerCase()));
+      if (!manualZone) sel.value = inside ? "60" : "120";
+      badge.textContent = inside ? "অটো শনাক্ত: ঢাকার ভেতরে (৬০ টাকা)" : "অটো শনাক্ত: ঢাকার বাইরে (১২০ টাকা)";
+      renderTotals();
+    }
+
+    document.getElementById("zoneSelect").addEventListener("change", () => { manualZone = true; });
+
+    function toggleBkash() {
+      const v = document.getElementById("paySelect").value;
+      document.getElementById("bkashBox").style.display = v === "বিকাশ পেমেন্ট" ? "block" : "none";
+    }
+
+    function submitOrder() {
+      if (!cart.length) return alert("আগে কার্টে অন্তত একটি পণ্য যোগ করুন!");
+      const name = document.getElementById("nameInput").value.trim();
+      const phoneRaw = document.getElementById("phoneInput").value.trim();
+      const addr = document.getElementById("addrInput").value.trim();
+      const pay = document.getElementById("paySelect").value;
+      const trx = document.getElementById("trxInput").value.trim();
+
+      if (!name || !phoneRaw || !addr) return alert("নাম, ফোন নম্বর ও ঠিকানা দিন!");
+      if (!isValidPhone(phoneRaw)) return alert("সঠিক ১১ ডিজিটের বাংলাদেশি নম্বর দিন!");
+      if (pay === "বিকাশ পেমেন্ট" && !trx) return alert("বিকাশ পেমেন্টের TrxID দিন!");
+
+      const sel = document.getElementById("zoneSelect");
+      const delivery = Number(sel.value);
+      const zoneLabel = sel.options[sel.selectedIndex].dataset.label;
+      const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const itemsHtml = cart.map(c => `• ${c.name} (${c.color}) × ${c.qty}`).join("<br />");
+
+      document.getElementById("receiptBox").innerHTML = `
+        <strong>পণ্যসমূহ:</strong><br />${itemsHtml}<br />
+        <strong>ডেলিভারি:</strong> ${zoneLabel} (${delivery} টাকা)<br />
+        <strong>সর্বমোট:</strong> ${subtotal + delivery} টাকা<br />
+        <strong>পেমেন্ট:</strong> ${pay}${trx ? ` (TrxID: ${trx})` : ""}<br />
+        <strong>নাম:</strong> ${name}<br />
+        <strong>ফোন:</strong> ${normalizePhone(phoneRaw)}<br />
+        <strong>ঠিকানা:</strong> ${addr}
+      `;
+
+      cart = [];
+      updateCartBadge();
+      openView("success");
+    }
+
+    function openEditor() {
+      document.getElementById("jsonEditor").value = JSON.stringify(catalog, null, 2);
+      openView("editor");
+    }
+
+    function saveEditor() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error();
+        catalog = parsed;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+        renderShop();
+        openView("shop");
+        showToast("ছবি, ভিডিও ও কালার সেভ হয়েছে!");
+      } catch {
+        alert("JSON ফরম্যাটে ভুল আছে। কমা বা কোটেশন ঠিক করে আবার সেভ করুন।");
+      }
+    }
+
+    function resetDefaultCatalog() {
+      localStorage.removeItem(STORAGE_KEY);
+      catalog = structuredClone(DEFAULT_ITEMS);
+      document.getElementById("jsonEditor").value = JSON.stringify(catalog, null, 2);
+      renderShop();
+      showToast("ডিফল্ট ক্যাটালগে ফিরে গেছে");
+    }
+
+    renderShop();
+    renderTotals();
+  </script>
+</body>
+</html>
